@@ -16,7 +16,6 @@ use OaiPmhHarvester\Form\Element\Fields;
 use Omeka\Api\Manager as ApiManager;
 use Omeka\Api\Representation\PropertyRepresentation;
 use Omeka\Form\Element\ArrayTextarea;
-use function GuzzleHttp\json_encode;
 
 class XPathConverter implements ConfigurableConverterInterface
 {
