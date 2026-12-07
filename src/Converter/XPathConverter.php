@@ -188,7 +188,7 @@ class XPathConverter implements ConfigurableConverterInterface
     /**
      * @param array<string,mixed> $itemData
      */
-    protected function addValueToItem(array &$itemData, PropertyRepresentation $property, string $type, string $value, string $lang = null): void {
+    protected function addValueToItem(array &$itemData, PropertyRepresentation $property, string $type, string $value, ?string $lang = null): void {
         $valueData = [
             'property_id' => $property->id(),
             'is_public' => true,
@@ -204,7 +204,16 @@ class XPathConverter implements ConfigurableConverterInterface
                 return;
             }
             $valueData['@value'] = $value;
-        } 
+        }
+
+        if ($lang) {
+            if (isset($valueData['@id'])) {
+                $valueData['o:lang'] = $lang;
+            } else {
+                $valueData['@language'] = $lang;
+            }
+        }
+
         $itemData[$property->term()] ??= [];
         $itemData[$property->term()][] = $valueData;
     }
