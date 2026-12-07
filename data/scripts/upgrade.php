@@ -433,3 +433,39 @@ if (version_compare($oldVersion, '3.4.19-biblibre.5', '<')) {
     SQL;
     $connection->executeStatement($sql);
 }
+
+if (version_compare($oldVersion, '3.4.19-biblibre.8', '<')) {
+    // Convert XPath mappings to the new rule format (condition + truthy/falsy
+    // operations).
+    $configurations = $connection->fetchAllAssociative(
+        'SELECT id, settings FROM oaipmhharvester_configuration WHERE converter_name = ?',
+        ['xpath']
+    );
+    foreach ($configurations as $configuration) {
+        $configurationSettings = json_decode($configuration['settings'], true) ?: [];
+        $mappings = $configurationSettings['mappings'] ?? [];
+        foreach ($mappings as $key => $mapping) {
+            if (!array_key_exists('xpath', $mapping)) {
+                continue;
+            }
+            $mappings[$key] = [
+                'name' => 'rule',
+                'property' => $mapping['property'] ?? '',
+                'type' => $mapping['type'] ?? 'literal',
+                'xpath-cond' => '',
+                'truthy-kind' => 'xpath-query',
+                'truthy-input' => $mapping['xpath'],
+                'truthy-replacements' => $mapping['replacements'] ?? '',
+                'falsy-kind' => '',
+                'falsy-input' => '',
+                'falsy-replacements' => '',
+            ];
+        }
+        $configurationSettings['mappings'] = array_values($mappings);
+        $connection->update(
+            'oaipmhharvester_configuration',
+            ['settings' => json_encode($configurationSettings)],
+            ['id' => $configuration['id']]
+        );
+    }
+}

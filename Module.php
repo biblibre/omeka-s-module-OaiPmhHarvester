@@ -61,7 +61,18 @@ class Module extends AbstractModule
             'publisher', 'relation', 'rights', 'source', 'subject', 'title', 'type'
         ];
         $dcMappings = array_map(function ($name) {
-            return ['name' => 'xpath', 'xpath' => ".//dc:$name", 'property' => "dcterms:$name", 'type' => 'literal'];
+            return [
+                'name' => 'rule',
+                'property' => "dcterms:$name",
+                'type' => 'literal',
+                'xpath-cond' => '',
+                'truthy-kind' => 'xpath-query',
+                'truthy-input' => ".//dc:$name",
+                'truthy-replacements' => '',
+                'falsy-kind' => '',
+                'falsy-input' => '',
+                'falsy-replacements' => '',
+            ];
         }, $dcProperties);
 
         $connection->insert('oaipmhharvester_configuration', [
@@ -86,7 +97,18 @@ class Module extends AbstractModule
             'temporal', 'title', 'type', 'valid'
         ];
         $dctermsMappings = array_map(function ($name) {
-            return ['name' => 'xpath', 'xpath' => ".//dcterms:$name", 'property' => "dcterms:$name", 'type' => 'literal'];
+            return [
+                'name' => 'rule',
+                'property' => "dcterms:$name",
+                'type' => 'literal',
+                'xpath-cond' => '',
+                'truthy-kind' => 'xpath-query',
+                'truthy-input' => ".//dcterms:$name",
+                'truthy-replacements' => '',
+                'falsy-kind' => '',
+                'falsy-input' => '',
+                'falsy-replacements' => '',
+            ];
         }, $dctermsProperties);
 
         $connection->insert('oaipmhharvester_configuration', [
