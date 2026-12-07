@@ -22,7 +22,7 @@
                     $typeLabel = 'CusomVocab - ' . $typeLabel;
                 }
             }
-            echo $mapping['property'] . "($typeLabel)";
+            echo $this->escapeHtml($mapping['property'] . " ($typeLabel)");
         ?> </div>
             
         <?php endforeach; ?>
