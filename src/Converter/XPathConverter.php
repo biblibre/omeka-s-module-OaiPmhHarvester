@@ -138,7 +138,7 @@ class XPathConverter implements ConfigurableConverterInterface
                         foreach ($xpath_query_result as $node) {
                             $value = trim($node->textContent);
                             if ($value === '') {
-                                break;
+                                continue;
                             }
                             if (array_key_exists($value, $replacements)) {
                                 $value = $replacements[$value];
