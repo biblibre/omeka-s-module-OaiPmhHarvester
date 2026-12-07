@@ -37,7 +37,6 @@ class MappingsController extends AbstractActionController
     public function editSidebarAction(): ViewModel
     {
         $fieldData = $this->params()->fromQuery('field_data');
-        $this->logger()->info($fieldData);
         $form = $this->getForm(MappingForm::class);
         $form->setData($fieldData);
         $view = new ViewModel;
