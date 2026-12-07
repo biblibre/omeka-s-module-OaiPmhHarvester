@@ -50,6 +50,10 @@ class MappingForm extends Form
         if ($customVocabModule && $customVocabModule->getState() === 'active') {
             $vocabs = $this->apiManager->search('custom_vocabs');
             foreach ($vocabs->getContent() as $vocab) {
+                // Item set custom vocabs are not supported by the converter.
+                if ($vocab->type() === 'resource') {
+                    continue;
+                }
                 $typeValueOptions['customvocab:' . $vocab->id()] = 'CustomVocab - ' . $vocab->label();
             }
         }
