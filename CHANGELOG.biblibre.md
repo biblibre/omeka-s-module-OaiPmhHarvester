@@ -8,6 +8,8 @@
 - Improve HarvestSource logs.
 - Fix a bug where empty `until` and `from` query parameters were causing the request to fail in the OAI-PMH harvest job.
 - Fixed a few unused imports.
+- Add support for "URIs" custom vocab values in mappings.
+- Move the update mode from the source settings to the harvest form. It must now be chosen at each harvest.
 
 ## [3.4.19-biblibre.7] - 2026-10-20
 
