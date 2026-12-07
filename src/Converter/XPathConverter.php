@@ -156,7 +156,7 @@ class XPathConverter implements ConfigurableConverterInterface
                         continue 2;
                     }
                     $xpath_query_result = $this->evalXpath($xpath, $element, $mapping[$branch . '-input']);
-                    if ($xpath_query_result == null) {
+                    if ($xpath_query_result === null) {
                         $this->logger->err(sprintf("Error while executing xpath for mapping for %s in query for branch %s.", $mapping['property'], $branch));
                         continue 2;
                     }
@@ -177,6 +177,8 @@ class XPathConverter implements ConfigurableConverterInterface
                             $this->addValueToItem($itemData, $property, $type, $value, $lang);
                         }
                     } else {
+                        // Scalar result (string, number or boolean).
+                        $xpath_query_result = (string) $xpath_query_result;
                         if ($xpath_query_result === '') {
                             break;
                         }
