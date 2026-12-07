@@ -191,6 +191,7 @@ class XPathConverter implements ConfigurableConverterInterface
                 case 'create-value':
                     if (!$mapping[$branch . '-input']) {
                         $this->logger->err(sprintf("Missing value for create value for %s branch of property %s.", $branch, $mapping['property']));
+                        continue 2;
                     }
                     $value = $mapping[$branch . '-input'];
                     $this->addValueToItem($itemData, $property, $type, $value);
