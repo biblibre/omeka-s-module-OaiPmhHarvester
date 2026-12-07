@@ -36,10 +36,36 @@ class XPathConverter implements ConfigurableConverterInterface
         return 'XPath converter'; // @translate
     }
 
-    protected function isValidCustomVocab(string $value, int $vocab_id): bool {
+    /**
+     * Add the value to $valueData according to the custom vocab type.
+     *
+     * Only "terms" and "URIs" custom vocabs are supported.
+     *
+     * @return bool false if the value is not valid for the custom vocab
+     */
+    protected function setCustomVocabValue(array &$valueData, string $value, int $vocab_id): bool {
         $vocab = $this->apiManager->read('custom_vocabs', $vocab_id, [], [])->getContent();
-        $terms = $vocab->terms();
-        $valid = in_array($value, $terms); 
+        switch ($vocab->type()) {
+            case 'literal':
+                $valid = in_array($value, $vocab->terms() ?? []);
+                if ($valid) {
+                    $valueData['@value'] = $value;
+                }
+                break;
+            case 'uri':
+                $uris = $vocab->uris() ?? [];
+                $valid = array_key_exists($value, $uris);
+                if ($valid) {
+                    $valueData['@id'] = $value;
+                    if (strlen((string) $uris[$value])) {
+                        $valueData['o:label'] = $uris[$value];
+                    }
+                }
+                break;
+            default:
+                $this->logger->err(sprintf('Unsupported Custom Vocab type "%s" for Custom Vocab: %s', $vocab->type(), $vocab->label()));
+                return false;
+        }
         if (!$valid) {
             $this->logger->err(sprintf('Invalid value "%s" for Custom Vocab: %s', $value, $vocab->label()));
         }
@@ -200,10 +226,9 @@ class XPathConverter implements ConfigurableConverterInterface
         } elseif ($type === 'literal') {
             $valueData['@value'] = $value;
         } elseif (str_starts_with($type, 'customvocab')) {
-            if (!$this->isValidCustomVocab($value, explode(':', $type)[1])) {
+            if (!$this->setCustomVocabValue($valueData, $value, (int) explode(':', $type)[1])) {
                 return;
             }
-            $valueData['@value'] = $value;
         }
 
         if ($lang) {
