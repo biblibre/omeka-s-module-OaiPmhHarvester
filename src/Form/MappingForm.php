@@ -26,7 +26,6 @@ class MappingForm extends Form
 
     public function init(): void
     {
-
         $this->add([
             'name' => 'property',
             'type' => \Omeka\Form\Element\PropertySelect::class,
