@@ -90,7 +90,7 @@ class MappingForm extends Form
             'name' => 'truthy-kind',
             'type' => \Laminas\Form\Element\Select::class,
             'options' => [
-                'label' => 'Opperation if true', // @translate
+                'label' => 'Operation if true', // @translate
                 'info' => 'XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title"', // @translate
                 'empty_option' => 'Operation kind',
                 'value_options' => [
@@ -118,7 +118,7 @@ class MappingForm extends Form
             'attributes' => [
                 'data-field-data-key' => 'truthy-input',
                 'class' => 'oaipmhharvester-monospace',
-                'placeholder' => "Xpath or Value depending on operation type", // @translate
+                'placeholder' => "XPath or value depending on the operation kind", // @translate
                 'required' => true,
             ],
         ]);
@@ -139,7 +139,7 @@ class MappingForm extends Form
             'name' => 'falsy-kind',
             'type' => \Laminas\Form\Element\Select::class,
             'options' => [
-                'label' => 'Opperation if false', // @translate
+                'label' => 'Operation if false', // @translate
                 'info' => 'XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title"', // @translate
                 'empty_option' => 'Operation kind (Leave empty for noop)',
                 'value_options' => [
@@ -165,7 +165,7 @@ class MappingForm extends Form
             'attributes' => [
                 'data-field-data-key' => 'falsy-input',
                 'class' => 'oaipmhharvester-monospace',
-                'placeholder' => "Xpath or Value depending on operation type", // @translate
+                'placeholder' => "XPath or value depending on the operation kind", // @translate
             ],
         ]);
         $this->add([
