@@ -42,7 +42,8 @@ class XPathConverter implements ConfigurableConverterInterface
      *
      * @return bool false if the value is not valid for the custom vocab
      */
-    protected function setCustomVocabValue(array &$valueData, string $value, int $vocab_id): bool {
+    protected function setCustomVocabValue(array &$valueData, string $value, int $vocab_id): bool
+    {
         $vocab = $this->apiManager->read('custom_vocabs', $vocab_id, [], [])->getContent();
         switch ($vocab->type()) {
             case 'literal':
@@ -72,10 +73,11 @@ class XPathConverter implements ConfigurableConverterInterface
     }
 
     /**
-     * This function evaluates an xpath expression correctly and makes the differenciation 
+     * This function evaluates an xpath expression correctly and makes the differenciation
      * between an eroneous call and an XPath expression returning false.
      */
-    protected function evalXpath(DOMXPath $xpath, DOMElement $element, string $expr): mixed {
+    protected function evalXpath(DOMXPath $xpath, DOMElement $element, string $expr): mixed
+    {
         // Other code running in the job process (event listeners, libraries)
         // may change this global setting, so set it here.
         $previousUseInternalErrors = libxml_use_internal_errors(true);
@@ -85,7 +87,7 @@ class XPathConverter implements ConfigurableConverterInterface
         libxml_clear_errors();
         libxml_use_internal_errors($previousUseInternalErrors);
         if ($xpath_result === false && $errors) {
-            $errors_string = implode("\n\t",array_map(fn($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
+            $errors_string = implode("\n\t", array_map(fn ($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
             $this->logger->err(sprintf("Errors while executing XPath expression %s : \n %s", $expr, $errors_string));
             return null;
         }
@@ -229,7 +231,8 @@ class XPathConverter implements ConfigurableConverterInterface
     /**
      * @param array<string,mixed> $itemData
      */
-    protected function addValueToItem(array &$itemData, PropertyRepresentation $property, string $type, string $value, ?string $lang = null): void {
+    protected function addValueToItem(array &$itemData, PropertyRepresentation $property, string $type, string $value, ?string $lang = null): void
+    {
         $valueData = [
             'property_id' => $property->id(),
             'is_public' => true,

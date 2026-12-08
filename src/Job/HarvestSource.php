@@ -125,10 +125,12 @@ class HarvestSource extends AbstractJob
                 $query = ['resumptionToken' => $resumptionToken];
             } else {
                 $query = ['metadataPrefix' => $source->metadataPrefix()];
-                if ($from)
+                if ($from) {
                     $query['from'] = $from;
-                if ($until)
+                }
+                if ($until) {
                     $query['until'] = $until;
+                }
                 if ($set !== null) {
                     $query['set'] = $set;
                 }

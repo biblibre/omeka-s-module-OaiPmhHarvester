@@ -11,11 +11,11 @@ use Omeka\Api\Manager as ApiManager;
  */
 class MappingForm extends Form
 {
-
     protected ModuleManager $moduleManager;
     protected ApiManager $apiManager;
 
-    public function setModuleManager(ModuleManager $moduleManager): void {
+    public function setModuleManager(ModuleManager $moduleManager): void
+    {
         $this->moduleManager = $moduleManager;
     }
 
@@ -82,7 +82,7 @@ class MappingForm extends Form
                 'data-field-data-key' => 'xpath-cond',
                 'class' => 'oaipmhharvester-monospace',
                 'placeholder' => 'Xpath that evaluates to a truthy value (true, a node, a string, or a number) or false that determines what is ran.', // @translate
-                'default-value' => 'true()'
+                'default-value' => 'true()',
             ],
         ]);
 
