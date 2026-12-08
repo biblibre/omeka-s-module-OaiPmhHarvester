@@ -96,121 +96,129 @@ class XPathConverter implements ConfigurableConverterInterface
         $xpath = $record->getDOMXPath();
         $element = $record->getDOMElement();
 
-        $namespaces = $settings['namespaces'] ?? [];
-        foreach ($namespaces as $prefix => $uri) {
+        foreach ($settings['namespaces'] ?? [] as $prefix => $uri) {
             $xpath->registerNamespace($prefix, $uri);
         }
 
         $itemData = [];
-
-        $mappings = $settings['mappings'] ?? [];
-        foreach ($mappings as $mapping) {
-            $type = $mapping['type'] ?? 'literal';
+        foreach ($settings['mappings'] ?? [] as $mapping) {
             $property = $this->getPropertyByTerm($mapping['property']);
             if (!$property) {
                 $this->logger->err(sprintf('Unknown property: %s', $mapping['property']));
                 continue;
             }
 
-            $op = 'noop';
-            if ($mapping['xpath-cond'] != null) {
-                $xpath_cond_result = $this->evalXpath($xpath, $element, $mapping['xpath-cond']);
-                if ($xpath_cond_result === null) { 
-                    $this->logger->err(sprintf("Error while executing xpath for mapping for %s.", $mapping['property']));
-                    continue;
-                }
-
-                // Determine if the result of the condition was truthy or falsy
-                if ($xpath_cond_result instanceof DOMNodeList) {
-                    if ($xpath_cond_result->length > 0) {
-                        $op = $mapping['truthy-kind'];
-                        $branch = 'truthy';
-                    } else {
-                        // Setting falsy to branch is ok no operation is performed on noop.
-                        $branch = 'falsy'; 
-                        $op = $mapping['falsy-kind'] ? $mapping['falsy-kind'] : 'noop';
-                    }
-                } else {
-                    if ($xpath_cond_result) {
-                        $op = $mapping['truthy-kind'];
-                        $branch = 'truthy';
-                    } else {
-                        // Setting falsy to branch is ok no operation is performed on noop.
-                        $branch = 'falsy'; 
-                        $op = $mapping['falsy-kind'] ? $mapping['falsy-kind'] : 'noop';
-                    }
-                }
-                
-            } else {
-                $op = $mapping['truthy-kind'];
-                $branch = 'truthy';
+            $branch = $this->selectBranch($xpath, $element, $mapping);
+            if ($branch === null) {
+                continue;
             }
 
-            $value = '';
-            switch ($op) {
-                case 'xpath-query':
-                    $replacements = $this->stringToKeyValues($mapping[$branch . '-replacements'] ?? '');
-                    if (!$mapping[$branch . '-input']) {
-                        $this->logger->err(sprintf("Missing xpath query for %s branch of property %s.", $branch, $mapping['property']));
-                        continue 2;
-                    }
-                    $xpath_query_result = $this->evalXpath($xpath, $element, $mapping[$branch . '-input']);
-                    if ($xpath_query_result === null) {
-                        $this->logger->err(sprintf("Error while executing xpath for mapping for %s in query for branch %s.", $mapping['property'], $branch));
-                        continue 2;
-                    }
-                    if ($xpath_query_result instanceof DOMNodeList) {
-                        foreach ($xpath_query_result as $node) {
-                            $value = trim($node->textContent);
-                            if ($value === '') {
-                                continue;
-                            }
-                            if (array_key_exists($value, $replacements)) {
-                                $value = $replacements[$value];
-                            }
-
-                            $lang = null;
-                            if ($node instanceof DOMElement) {
-                                $lang = trim($node->getAttribute('xml:lang'));
-                            }
-                            $this->addValueToItem($itemData, $property, $type, $value, $lang);
-                        }
-                    } else {
-                        // Scalar result (string, number or boolean).
-                        $xpath_query_result = (string) $xpath_query_result;
-                        if ($xpath_query_result === '') {
-                            break;
-                        }
-                        if (array_key_exists($xpath_query_result, $replacements)) {
-                            $value = $replacements[$xpath_query_result];
-                        } else {
-                            $value = $xpath_query_result;
-                        }
-                        $this->addValueToItem($itemData, $property, $type, $value);
-                    }
-                    break;
-                case 'create-value':
-                    if (!$mapping[$branch . '-input']) {
-                        $this->logger->err(sprintf("Missing value for create value for %s branch of property %s.", $branch, $mapping['property']));
-                        continue 2;
-                    }
-                    $value = $mapping[$branch . '-input'];
-                    $this->addValueToItem($itemData, $property, $type, $value);
-                    break;
-                case 'noop':
-                    // The branch evaluated to true but 
-                    // Nothing to do here. 
-                    break;
-                case '':
-                    $this->logger->err(sprintf("Missing Operation kind for property %s in branch %s", $mapping['property'], $branch));
-                    break; 
-                default:
-                    $this->logger->err(sprintf("Unknown mapping: %s", $mapping['name']));
-                    break;
+            $type = $mapping['type'] ?? 'literal';
+            foreach ($this->getBranchValues($xpath, $element, $mapping, $branch) as [$value, $lang]) {
+                $this->addValueToItem($itemData, $property, $type, $value, $lang);
             }
         }
 
         $itemId = yield $itemData;
+    }
+
+    /**
+     * Evaluate the condition of a mapping rule.
+     *
+     * @return string|null "truthy" or "falsy", or null if the condition failed
+     */
+    protected function selectBranch(DOMXPath $xpath, DOMElement $element, array $mapping): ?string
+    {
+        $condition = $mapping['xpath-cond'] ?? '';
+        if ($condition === '') {
+            return 'truthy';
+        }
+
+        $result = $this->evalXpath($xpath, $element, $condition);
+        if ($result === null) {
+            $this->logger->err(sprintf('Error while executing xpath condition for %s.', $mapping['property']));
+            return null;
+        }
+
+        return $this->isTruthy($result) ? 'truthy' : 'falsy';
+    }
+
+    protected function isTruthy($xpathResult): bool
+    {
+        return $xpathResult instanceof DOMNodeList
+            ? $xpathResult->length > 0
+            : (bool) $xpathResult;
+    }
+
+    /**
+     * Get the values produced by the operation of a branch.
+     *
+     * @return array<array{0: string, 1: ?string}> List of [value, lang]
+     */
+    protected function getBranchValues(DOMXPath $xpath, DOMElement $element, array $mapping, string $branch): array
+    {
+        $operation = $mapping["$branch-kind"] ?? '';
+        $input = $mapping["$branch-input"] ?? '';
+        $property = $mapping['property'];
+
+        // The "else" operation is optional: nothing to do.
+        if ($operation === '' && $branch === 'falsy') {
+            return [];
+        }
+
+        switch ($operation) {
+            case 'xpath-query':
+                if ($input === '') {
+                    $this->logger->err(sprintf('Missing xpath query for %s branch of property %s.', $branch, $property));
+                    return [];
+                }
+                $replacements = $this->stringToKeyValues($mapping["$branch-replacements"] ?? '');
+                return $this->queryValues($xpath, $element, $input, $replacements);
+
+            case 'create-value':
+                if ($input === '') {
+                    $this->logger->err(sprintf('Missing value for create value for %s branch of property %s.', $branch, $property));
+                    return [];
+                }
+                return [[$input, null]];
+
+            case '':
+                $this->logger->err(sprintf('Missing operation kind for property %s in branch %s.', $property, $branch));
+                return [];
+
+            default:
+                $this->logger->err(sprintf('Unknown operation kind "%s" for property %s.', $operation, $property));
+                return [];
+        }
+    }
+
+    /**
+     * @return array<array{0: string, 1: ?string}> List of [value, lang]
+     */
+    protected function queryValues(DOMXPath $xpath, DOMElement $element, string $query, array $replacements): array
+    {
+        $result = $this->evalXpath($xpath, $element, $query);
+        if ($result === null) {
+            $this->logger->err(sprintf('Error while executing xpath query: %s', $query));
+            return [];
+        }
+
+        // Scalar result (string, number or boolean).
+        if (!$result instanceof DOMNodeList) {
+            $value = (string) $result;
+            return $value === '' ? [] : [[$replacements[$value] ?? $value, null]];
+        }
+
+        $values = [];
+        foreach ($result as $node) {
+            $value = trim($node->textContent);
+            if ($value === '') {
+                continue;
+            }
+            $lang = $node instanceof DOMElement ? trim($node->getAttribute('xml:lang')) : '';
+            $values[] = [$replacements[$value] ?? $value, $lang ?: null];
+        }
+        return $values;
     }
 
     /**
