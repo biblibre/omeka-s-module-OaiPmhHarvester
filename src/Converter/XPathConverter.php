@@ -76,11 +76,16 @@ class XPathConverter implements ConfigurableConverterInterface
      * between an eroneous call and an XPath expression returning false.
      */
     protected function evalXpath(DOMXPath $xpath, DOMElement $element, string $expr): mixed {
+        // Other code running in the job process (event listeners, libraries)
+        // may change this global setting, so set it here.
+        $previousUseInternalErrors = libxml_use_internal_errors(true);
         libxml_clear_errors();
         $xpath_result = $xpath->evaluate($expr, $element);
         $errors = libxml_get_errors();
-        if (!$xpath_result && $errors) {
-            $errors_string = implode('\n\t', array_map(fn($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousUseInternalErrors);
+        if ($xpath_result === false && $errors) {
+            $errors_string = implode("\n\t",array_map(fn($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
             $this->logger->err(sprintf("Errors while executing XPath expression %s : \n %s", $expr, $errors_string));
             return null;
         }
