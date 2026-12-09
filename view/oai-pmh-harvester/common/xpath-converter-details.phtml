@@ -12,19 +12,20 @@
 <?php if ($mappings): ?>
     <div class="meta-group">
         <h4><?= $this->translate('Mappings') ?></h4>
-        <?php foreach ($mappings as $mapping): ?>
 
-        <div class="value"><?php
-            $typeLabel = '';
-            if ($mapping['type']) {
-                $typeLabel = $this->dataType()->getLabel($mapping['type'] ?? 'literal');
-                if (str_starts_with($mapping['type'], 'customvocab')) {
-                    $typeLabel = 'CusomVocab - ' . $typeLabel;
+        <?php foreach ($mappings as $mapping): ?>
+            <div class="value">
+                <?php
+                $typeLabel = '';
+                if ($mapping['type']) {
+                    $typeLabel = $this->translate($this->dataType()->getLabel($mapping['type']));
+                    if (0 === strpos($mapping['type'], 'customvocab:')) {
+                        $typeLabel = 'CustomVocab - ' . $typeLabel;
+                    }
                 }
-            }
-            echo $this->escapeHtml($mapping['property'] . " ($typeLabel)");
-        ?> </div>
-            
+                echo $this->escapeHtml($mapping['property'] . " ($typeLabel)");
+                ?>
+            </div>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>

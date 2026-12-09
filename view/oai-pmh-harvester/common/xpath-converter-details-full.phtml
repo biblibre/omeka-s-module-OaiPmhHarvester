@@ -29,28 +29,30 @@
     <?php if ($mappings): ?>
         <div class="property fields-fields">
             <dt><?= $this->translate('Mapping Rules') ?></dt>
-                <?php foreach ($mappings as $mapping): ?>
-            <dd class="fields-field row">
+            <?php foreach ($mappings as $mapping): ?>
+                <dd class="fields-field row">
                     <?php
                     $typeLabel = '';
                     $property = $mapping['property'];
                     if ($mapping['type']) {
-                        $typeLabel = $this->dataType()->getLabel($mapping['type'] ?? 'literal');
-                        if (str_starts_with($mapping['type'], 'customvocab')) {
-                            $typeLabel = 'CusomVocab - ' . $typeLabel;
+                        $typeLabel = $this->translate($this->dataType()->getLabel($mapping['type']));
+                        if (0 === strpos($mapping['type'], 'customvocab:')) {
+                            $typeLabel = 'CustomVocab - ' . $typeLabel;
                         }
                     }
                     ?>
+
                     <div class="fields-field-summary">
                         <span class="fields-field-label">
-                            <?= $this->escapeHtml($property) ?> (<?= $this->escapeHtml($this->translate($typeLabel)) ?>)
+                            <?= $this->escapeHtml($property) ?> (<?= $this->escapeHtml($typeLabel) ?>)
                         </span>
                     </div>
+
                     <div class="fields-field-content">
                         <?= $this->partial('oai-pmh-harvester/common/rule', ['rule' => $mapping]) ?>
                     </div>
-            </dd>
-                <?php endforeach; ?>
+                </dd>
+            <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </dl>

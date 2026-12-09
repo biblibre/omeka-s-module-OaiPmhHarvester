@@ -21,9 +21,9 @@ $type =  $fieldData['type'] ?? '';
 // }
 $typeLabel = '';
 if ($type) {
-    $typeLabel = $this->dataType()->getLabel($fieldData['type'] ?? 'literal');
-    if (str_starts_with($fieldData['type'], 'customvocab')) {
-        $typeLabel = 'CusomVocab - ' . $typeLabel;
+    $typeLabel = $this->translate($this->dataType()->getLabel($fieldData['type'] ?? 'literal'));
+    if (0 === strpos($fieldData['type'], 'customvocab:')) {
+        $typeLabel = 'CustomVocab - ' . $typeLabel;
     }
 }
 ?>
@@ -34,7 +34,7 @@ if ($type) {
     <span class="fields-field-summary">
         <span class="sortable-handle"></span>
         <span class="fields-field-label">
-            <span class="oaipmhharvester-monospace"><?= $this->escapeHtml($property) ?></span>  (<?= $this->escapeHtml($this->translate($typeLabel)) ?>)
+            <span class="oaipmhharvester-monospace"><?= $this->escapeHtml($property) ?></span>  (<?= $this->escapeHtml($typeLabel) ?>)
         </span>
         <ul class="actions">
             <li><?php echo $this->hyperlink('', [], [
