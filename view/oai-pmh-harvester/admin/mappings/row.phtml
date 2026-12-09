@@ -33,9 +33,8 @@ if ($type) {
     <span class="fields-field-restore" style="display: none;"><?php echo $this->translate('Mapping to be removed'); ?></span>
     <span class="fields-field-summary">
         <span class="sortable-handle"></span>
-        <span class="row">
-            <span class="fields-field-name">Rule </span>
-            <span class="oaipmhharvester-monospace fields-field-term"><?= $this->escapeHtml($property) ?> (<?= $this->escapeHtml($this->translate($typeLabel)) ?>) </span> 
+        <span class="fields-field-label">
+            <span class="oaipmhharvester-monospace"><?= $this->escapeHtml($property) ?></span>  (<?= $this->escapeHtml($this->translate($typeLabel)) ?>)
         </span>
         <ul class="actions">
             <li><?php echo $this->hyperlink('', [], [
@@ -53,5 +52,7 @@ if ($type) {
                 ]); ?></li>
         </ul>
     </span>
-    <?= $this->partial('oai-pmh-harvester/common/rule', ['rule' => $fieldData]) ?>
+    <div class="fields-field-content">
+        <?= $this->partial('oai-pmh-harvester/common/rule', ['rule' => $fieldData]) ?>
+    </div>
 </li>

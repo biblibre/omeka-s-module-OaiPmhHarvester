@@ -27,10 +27,10 @@
 
     <?php $mappings = $settings['mappings'] ?? [] ?>
     <?php if ($mappings): ?>
-        <div class="property">
+        <div class="property fields-fields">
             <dt><?= $this->translate('Mapping Rules') ?></dt>
-            <dd class="fields-field row">
                 <?php foreach ($mappings as $mapping): ?>
+            <dd class="fields-field row">
                     <?php
                     $typeLabel = '';
                     $property = $mapping['property'];
@@ -41,15 +41,16 @@
                         }
                     }
                     ?>
-                    <div class="fields-field-summary row ">
-                        <span class="fields-field-name">Rule </span>
-                        <span class="fields-field-term">
-                            <?= $this->escapeHtml($property) ?> (<?= $this->escapeHtml($this->translate($typeLabel)) ?>) 
-                        </span> 
+                    <div class="fields-field-summary">
+                        <span class="fields-field-label">
+                            <?= $this->escapeHtml($property) ?> (<?= $this->escapeHtml($this->translate($typeLabel)) ?>)
+                        </span>
                     </div>
-                    <?= $this->partial('oai-pmh-harvester/common/rule', ['rule' => $mapping]) ?>
-                <?php endforeach; ?>
+                    <div class="fields-field-content">
+                        <?= $this->partial('oai-pmh-harvester/common/rule', ['rule' => $mapping]) ?>
+                    </div>
             </dd>
+                <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </dl>
