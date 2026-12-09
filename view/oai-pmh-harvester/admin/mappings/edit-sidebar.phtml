@@ -5,16 +5,16 @@
  */
 
 ?>
-<a href="#" class="sidebar-close o-icon-close"><span class="screen-reader-text"><?php echo $this->translate('Close'); ?></span></a>
 <div class="sidebar-content">
     <div class="confirm-main">
-        <div id="fields-field-form">
-            <h3><?php echo $this->translate('Edit Rule'); ?> </h3>
+        <a href="#" class="sidebar-close o-icon-close"><span class="screen-reader-text"><?php echo $this->translate('Close'); ?></span></a>
+        <h3><?php echo $this->translate('Edit rule'); ?> </h3>
 
+        <div id="fields-field-form">
             <?= $this->formCollection($form, false) ?>
         </div>
     </div>
     <div class="confirm-panel">
-        <button type="button" id="fields-field-set-button"><?php echo $this->translate('Save Rule'); ?></button>
+        <button type="button" id="fields-field-set-button"><?php echo $this->translate('Save rule'); ?></button>
     </div>
 </div>
