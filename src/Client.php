@@ -53,7 +53,6 @@ class Client
         if ($resumptionToken) {
             $query = ['verb' => 'ListRecords', 'resumptionToken' => $resumptionToken];
         } else {
-
             $query = [
                 'verb' => 'ListRecords',
                 'metadataPrefix' => $metadataPrefix,
