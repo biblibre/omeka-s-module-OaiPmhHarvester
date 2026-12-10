@@ -2,7 +2,10 @@
 
 namespace OaiPmhHarvester\Converter;
 
+use CustomVocab\Api\Representation\CustomVocabRepresentation;
 use DOMElement;
+use DOMXPath;
+use DOMNodeList;
 use Generator;
 use Laminas\Form\Form;
 use Laminas\InputFilter\InputFilterInterface;
@@ -17,9 +20,12 @@ use Omeka\Form\Element\ArrayTextarea;
 
 class XPathConverter implements ConfigurableConverterInterface
 {
-    protected $apiManager;
+    protected ApiManager $apiManager;
     protected HelperPluginManager $viewHelperManager;
     protected LoggerInterface $logger;
+
+    /** @var CustomVocabRepresentation[] */
+    protected array $customVocabs = [];
 
     public function __construct(ApiManager $apiManager, HelperPluginManager $viewHelperManager, LoggerInterface $logger)
     {
@@ -34,6 +40,65 @@ class XPathConverter implements ConfigurableConverterInterface
     }
 
     /**
+     * Add the value to $valueData according to the custom vocab type.
+     *
+     * Only "terms" and "URIs" custom vocabs are supported.
+     *
+     * @return bool false if the value is not valid for the custom vocab
+     */
+    protected function setCustomVocabValue(array &$valueData, string $value, int $vocab_id): bool
+    {
+        $vocab = $this->getCustomVocab($vocab_id);
+        switch ($vocab->type()) {
+            case 'literal':
+                $valid = in_array($value, $vocab->terms() ?? []);
+                if ($valid) {
+                    $valueData['@value'] = $value;
+                }
+                break;
+            case 'uri':
+                $uris = $vocab->uris() ?? [];
+                $valid = array_key_exists($value, $uris);
+                if ($valid) {
+                    $valueData['@id'] = $value;
+                    if (strlen((string) $uris[$value])) {
+                        $valueData['o:label'] = $uris[$value];
+                    }
+                }
+                break;
+            default:
+                $this->logger->err(sprintf('Unsupported Custom Vocab type "%s" for Custom Vocab: %s', $vocab->type(), $vocab->label()));
+                return false;
+        }
+        if (!$valid) {
+            $this->logger->err(sprintf('Invalid value "%s" for Custom Vocab: %s', $value, $vocab->label()));
+        }
+        return $valid;
+    }
+
+    /**
+     * This function evaluates an xpath expression correctly and makes the differenciation
+     * between an eroneous call and an XPath expression returning false.
+     */
+    protected function evalXpath(DOMXPath $xpath, DOMElement $element, string $expr): mixed
+    {
+        // Other code running in the job process (event listeners, libraries)
+        // may change this global setting, so set it here.
+        $previousUseInternalErrors = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        $xpath_result = $xpath->evaluate($expr, $element);
+        $errors = libxml_get_errors();
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousUseInternalErrors);
+        if ($xpath_result === false && $errors) {
+            $errors_string = implode(' ; ', array_map(fn ($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
+            $this->logger->err(sprintf("Errors while executing XPath expression %s : %s", $expr, $errors_string));
+            return null;
+        }
+        return $xpath_result;
+    }
+
+    /**
      * @return an array that can be passed directly as 2nd parameter of
      *         \Omeka\Api\Manager::batchCreate
      */
@@ -42,71 +107,162 @@ class XPathConverter implements ConfigurableConverterInterface
         $xpath = $record->getDOMXPath();
         $element = $record->getDOMElement();
 
-        $namespaces = $settings['namespaces'] ?? [];
-        foreach ($namespaces as $prefix => $uri) {
+        foreach ($settings['namespaces'] ?? [] as $prefix => $uri) {
             $xpath->registerNamespace($prefix, $uri);
         }
 
         $itemData = [];
-
-        $mappings = $settings['mappings'] ?? [];
-        foreach ($mappings as $mapping) {
+        foreach ($settings['mappings'] ?? [] as $mapping) {
             $property = $this->getPropertyByTerm($mapping['property']);
             if (!$property) {
-                $this->logger->warn(sprintf('Unknown property: %s', $mapping['property']));
+                $this->logger->err(sprintf('Unknown property: %s', $mapping['property']));
                 continue;
             }
 
-            $nodeList = $xpath->query($mapping['xpath'], $element);
-            if ($nodeList === false) {
-                $this->logger->warn(sprintf('XPath expression is invalid: %s', $mapping['xpath']));
+            $branch = $this->selectBranch($xpath, $element, $mapping);
+            if ($branch === null) {
                 continue;
             }
 
             $type = $mapping['type'] ?? 'literal';
-            if ($type !== 'literal' && $type !== 'uri') {
-                $type = 'literal';
-            }
-
-            foreach ($nodeList as $node) {
-                $value = trim($node->textContent);
-                if ($value === '') {
-                    continue;
-                }
-
-                $replacements = $this->stringToKeyValues($mapping['replacements'] ?? '');
-                if (array_key_exists($value, $replacements)) {
-                    $value = $replacements[$value];
-                }
-
-                $valueData = [
-                    'property_id' => $property->id(),
-                    'is_public' => true,
-                    'type' => $type,
-                ];
-                if ($type === 'uri') {
-                    $valueData['@id'] = $value;
-                } elseif ($type === 'literal') {
-                    $valueData['@value'] = $value;
-                }
-
-                if ($node instanceof DOMElement) {
-                    $lang = trim($node->getAttribute('xml:lang'));
-                    if ($lang) {
-                        if ($type === 'uri') {
-                            $valueData['o:lang'] = $lang;
-                        } elseif ($type === 'literal') {
-                            $valueData['@language'] = $lang;
-                        }
-                    }
-                }
-
-                $itemData[$property->term()] ??= [];
-                $itemData[$property->term()][] = $valueData;
+            foreach ($this->getBranchValues($xpath, $element, $mapping, $branch) as [$value, $lang]) {
+                $this->addValueToItem($itemData, $property, $type, $value, $lang);
             }
         }
 
         $itemId = yield $itemData;
+    }
+
+    /**
+     * Evaluate the condition of a mapping rule.
+     *
+     * @return string|null "truthy" or "falsy", or null if the condition failed
+     */
+    protected function selectBranch(DOMXPath $xpath, DOMElement $element, array $mapping): ?string
+    {
+        $condition = $mapping['xpath-cond'] ?? '';
+        if ($condition === '') {
+            return 'truthy';
+        }
+
+        $result = $this->evalXpath($xpath, $element, $condition);
+        if ($result === null) {
+            $this->logger->err(sprintf('Error while executing xpath condition for %s.', $mapping['property']));
+            return null;
+        }
+
+        return $this->isTruthy($result) ? 'truthy' : 'falsy';
+    }
+
+    protected function isTruthy($xpathResult): bool
+    {
+        return $xpathResult instanceof DOMNodeList
+            ? $xpathResult->length > 0
+            : (bool) $xpathResult;
+    }
+
+    /**
+     * Get the values produced by the operation of a branch.
+     *
+     * @return array<array{0: string, 1: ?string}> List of [value, lang]
+     */
+    protected function getBranchValues(DOMXPath $xpath, DOMElement $element, array $mapping, string $branch): array
+    {
+        $operation = $mapping["$branch-kind"] ?? '';
+        $input = $mapping["$branch-input"] ?? '';
+        $property = $mapping['property'];
+
+        // The "else" operation is optional: nothing to do.
+        if ($operation === '' && $branch === 'falsy') {
+            return [];
+        }
+
+        switch ($operation) {
+            case 'xpath-query':
+                if ($input === '') {
+                    $this->logger->err(sprintf('Missing xpath query for %s branch of property %s.', $branch, $property));
+                    return [];
+                }
+                $replacements = $this->stringToKeyValues($mapping["$branch-replacements"] ?? '');
+                return $this->queryValues($xpath, $element, $input, $replacements);
+
+            case 'create-value':
+                if ($input === '') {
+                    $this->logger->err(sprintf('Missing value for create value for %s branch of property %s.', $branch, $property));
+                    return [];
+                }
+                return [[$input, null]];
+
+            case '':
+                $this->logger->err(sprintf('Missing operation kind for property %s in branch %s.', $property, $branch));
+                return [];
+
+            default:
+                $this->logger->err(sprintf('Unknown operation kind "%s" for property %s.', $operation, $property));
+                return [];
+        }
+    }
+
+    /**
+     * @return array<array{0: string, 1: ?string}> List of [value, lang]
+     */
+    protected function queryValues(DOMXPath $xpath, DOMElement $element, string $query, array $replacements): array
+    {
+        $result = $this->evalXpath($xpath, $element, $query);
+        if ($result === null) {
+            $this->logger->err(sprintf('Error while executing xpath query: %s', $query));
+            return [];
+        }
+
+        // Scalar result (string, number or boolean).
+        if (!$result instanceof DOMNodeList) {
+            $value = (string) $result;
+            return $value === '' ? [] : [[$replacements[$value] ?? $value, null]];
+        }
+
+        $values = [];
+        foreach ($result as $node) {
+            $value = trim($node->textContent);
+            if ($value === '') {
+                continue;
+            }
+            $lang = $node instanceof DOMElement ? trim($node->getAttribute('xml:lang')) : '';
+            $values[] = [$replacements[$value] ?? $value, $lang ?: null];
+        }
+        return $values;
+    }
+
+    /**
+     * @param array<string,mixed> $itemData
+     */
+    protected function addValueToItem(array &$itemData, PropertyRepresentation $property, string $type, string $value, ?string $lang = null): void
+    {
+        $valueData = [
+            'property_id' => $property->id(),
+            'is_public' => true,
+            'type' => $type,
+        ];
+
+        if ($type === 'uri') {
+            $valueData['@id'] = $value;
+        } elseif ($type === 'literal') {
+            $valueData['@value'] = $value;
+        } elseif (str_starts_with($type, 'customvocab')) {
+            if (!$this->setCustomVocabValue($valueData, $value, (int) explode(':', $type)[1])) {
+                return;
+            }
+        }
+
+        if ($lang) {
+            if (isset($valueData['@id'])) {
+                $valueData['o:lang'] = $lang;
+            } else {
+                $valueData['@language'] = $lang;
+            }
+        }
+
+        $itemData[$property->term()] ??= [];
+        $itemData[$property->term()][] = $valueData;
     }
 
     public function addConfigurationFormElements(Form $form): void
@@ -136,18 +292,9 @@ class XPathConverter implements ConfigurableConverterInterface
             'options' => [
                 'label' => 'Mappings', // @translate
                 'empty_option' => 'Add a mapping', // @translate
-                'value_options' => [
-                    [
-                        'value' => 'xpath',
-                        'label' => 'XPath mapping', // @translate
-                        'attributes' => [
-                            'data-repeatable' => '1',
-                        ],
-                    ],
-                ],
-                'field_list_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'field-list'], ['query' => ['configuration_id' => $configuration->id()]]),
-                'field_row_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'field-row'], ['query' => ['configuration_id' => $configuration->id()]]),
-                'field_edit_sidebar_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'field-edit-sidebar'], ['query' => ['configuration_id' => $configuration->id()]]),
+                'field_list_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'list'], ['query' => ['configuration_id' => $configuration->id()]]),
+                'field_row_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'row'], ['query' => ['configuration_id' => $configuration->id()]]),
+                'field_edit_sidebar_url' => $url('admin/oaipmhharvester/mappings', ['action' => 'edit-sidebar'], ['query' => ['configuration_id' => $configuration->id()]]),
             ],
         ]);
     }
@@ -171,6 +318,15 @@ class XPathConverter implements ConfigurableConverterInterface
         $properties = $this->apiManager->search('properties', ['term' => $term])->getContent();
 
         return $properties ? $properties[0] : null;
+    }
+
+    protected function getCustomVocab(int $id): CustomVocabRepresentation
+    {
+        if (!isset($this->customVocabs[$id])) {
+            $this->customVocabs[$id] = $this->apiManager->read('custom_vocabs', $id)->getContent();
+        }
+
+        return $this->customVocabs[$id];
     }
 
     protected function stringToKeyValues(string $string): array

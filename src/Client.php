@@ -116,7 +116,7 @@ class Client
             if ($tries > 1) {
                 // Wait 30s before 2nd try, then 60s, 90s, ...
                 $sleepSeconds = ($tries - 1) * 30;
-                $logger->info(sprintf('HTTP request failed (URL: %s): %s. Retrying in %d seconds', $uri->toString(), $response->renderStatusLine(), $sleepSeconds));
+                $this->logger->info(sprintf('HTTP request failed (URL: %s): %s. Retrying in %d seconds', $uri->toString(), $response->renderStatusLine(), $sleepSeconds));
                 sleep($sleepSeconds);
             }
 

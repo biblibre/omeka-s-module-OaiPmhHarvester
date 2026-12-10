@@ -1,0 +1,67 @@
+.field-add-group {
+    display: flex;
+    margin-bottom: 0;
+}
+
+button.fields-field-add-button {
+    width: 100%;
+}
+
+.fields-fields {
+    padding-left: 0;
+    list-style: none;
+
+    .fields-field.row {
+        padding: 0;
+        margin-bottom: 6px;
+    }
+}
+
+.fields-field-summary {
+    background-color: rgba(0,0,0,.04);
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    flex-wrap: nowrap;
+    padding: 6px;
+}
+
+.oaipmhharvester-monospace {
+    font-family: "Source Code Pro", monospace;
+}
+
+.oaipmhharvester-rule {
+    padding: 6px;
+    line-height: 24px;
+
+    .property {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .property dt {
+        padding: 6px 0;
+        width: 25%;
+        font-weight: normal;
+    }
+
+    .property dd {
+        margin: 0;
+        padding: 6px;
+        width: 75%;
+
+        pre {
+            margin: 0;
+        }
+    }
+}
+
+.oaipmhharvester-rule-section-title {
+    font-weight: bold;
+    border-bottom: 1px solid #dfdfdf;
+}
+
+.sidebar .oaipmhharvester-rule-section-title {
+    font-size: 120%;
+}

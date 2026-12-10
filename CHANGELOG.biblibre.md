@@ -1,5 +1,13 @@
 # Changelog (BibLibre modifications)
 
+## [Unrealeased]
+
+- Improve XPath evaluation (better error reporting and more expression available)
+- Make the basic mapping rule more powerful. It can now use literal values and
+  operate on conditions.
+- Improve HarvestSource logs.
+- Add support for CustomVocab values in mappings.
+
 ## [3.4.19-biblibre.8] - 2026-11-18
 
 - Add schedulable (Cronical) action to harvest a source

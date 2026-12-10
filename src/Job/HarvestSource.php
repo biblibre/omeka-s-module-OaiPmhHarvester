@@ -15,6 +15,7 @@ class HarvestSource extends AbstractJob
 
     public function perform()
     {
+        $previous_libxml_error_status = libxml_use_internal_errors(true);
         $services = $this->getServiceLocator();
         $api = $services->get('Omeka\ApiManager');
         $logger = $services->get('Omeka\Logger');
@@ -31,6 +32,7 @@ class HarvestSource extends AbstractJob
 
         if ($this->shouldStop()) {
             $logger->info('Job stopped');
+            libxml_use_internal_errors($previous_libxml_error_status);
             return;
         }
 
@@ -50,11 +52,13 @@ class HarvestSource extends AbstractJob
 
         if ($this->shouldStop()) {
             $logger->info('Job stopped');
+            libxml_use_internal_errors($previous_libxml_error_status);
             return;
         }
 
         $logger->info(sprintf('Total records imported: %d', $this->importedRecords));
         $logger->info('Job ended normally');
+        libxml_use_internal_errors($previous_libxml_error_status);
     }
 
     protected function deleteAllItems(SourceRepresentation $source)
@@ -120,7 +124,13 @@ class HarvestSource extends AbstractJob
             if ($resumptionToken) {
                 $query = ['resumptionToken' => $resumptionToken];
             } else {
-                $query = ['metadataPrefix' => $source->metadataPrefix(), 'from' => $from, 'until' => $until];
+                $query = ['metadataPrefix' => $source->metadataPrefix()];
+                if ($from) {
+                    $query['from'] = $from;
+                }
+                if ($until) {
+                    $query['until'] = $until;
+                }
                 if ($set !== null) {
                     $query['set'] = $set;
                 }
@@ -186,7 +196,7 @@ class HarvestSource extends AbstractJob
                             $partialItemData = array_filter($itemData, fn ($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
                             $api->update('items', $itemId, $partialItemData, [], ['isPartial' => true]);
 
-                            $logger->info(sprintf('Imported record %s (updated item #%d)', $identifier, $item->id()));
+                            $logger->info(sprintf("Imported record %s (updated item #%d)", $identifier, $item->id()));
                         } elseif ($updateMode === self::UPDATE_MODE_REPLACE_ALL_METADATA_BUT_ARK) {
                             $partialItemData = array_filter($itemData, fn ($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
 
@@ -213,7 +223,7 @@ class HarvestSource extends AbstractJob
 
                             $api->update('items', $itemId, $partialItemData, [], ['isPartial' => true]);
 
-                            $logger->info(sprintf('Imported record %s (updated item #%d)', $identifier, $item->id()));
+                            $logger->info(sprintf("Imported record %s (updated item #%d)", $identifier, $item->id()));
                         } else {
                             throw new \Exception(sprintf('Invalid update mode: %s', $updateMode));
                         }
@@ -238,7 +248,7 @@ class HarvestSource extends AbstractJob
                         ];
                         $api->create('oaipmhharvester_source_records', $sourceRecordData);
 
-                        $logger->info(sprintf('Imported record %s (created item #%d)', $identifier, $item->id()));
+                        $logger->info(sprintf("Imported record %s (created item #%d)", $identifier, $item->id()));
                     }
 
                     $this->importedRecords++;

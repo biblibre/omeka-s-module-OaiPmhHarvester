@@ -1,0 +1,67 @@
+<?php
+/**
+ * @var array $rule
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ */
+
+$xpathCondition = $rule['xpath-cond'] ?? '';
+$truthyKind = $rule['truthy-kind'] ?? 'xpath-query';
+$truthyInput = $rule['truthy-input'] ?? '';
+$truthyReplacements = $rule['truthy-replacements'] ?? '';
+$falsyKind = $rule['falsy-kind'] ?? '';
+$falsyInput = $rule['falsy-input'] ?? '';
+$falsyReplacements = $rule['falsy-replacements'] ?? '';
+?>
+
+<div class="oaipmhharvester-rule">
+    <?php if ($xpathCondition !== ''): ?>
+        <dl>
+            <div class="property">
+                <dt><?= $this->escapeHtml($this->translate('XPath condition')) ?></dt>
+                <dd><span class="oaipmhharvester-monospace"><?= $this->escapeHtml($xpathCondition) ?></span></dd>
+            </div>
+        </dl>
+
+        <div class="oaipmhharvester-rule-section-title"><?= $this->escapeHtml($this->translate('When condition is met')) ?></div>
+    <?php endif; ?>
+
+    <dl>
+        <div class="property">
+            <dt>
+                <?php if ($truthyKind === 'create-value'): ?>
+                    <?= $this->escapeHtml($this->translate('Literal value')) ?>
+                <?php else: ?>
+                    <?= $this->escapeHtml($this->translate('Value from XPath')) ?>
+                <?php endif; ?>
+            </dt>
+            <dd><span class="oaipmhharvester-monospace"><?= $this->escapeHtml($truthyInput) ?></span></dd>
+
+            <?php if ($truthyReplacements !== ''): ?>
+                <dt><?= $this->escapeHtml($this->translate('Replacements')) ?></dt>
+                <dd><pre class="oaipmhharvester-monospace"><?= $this->escapeHtml($truthyReplacements) ?></pre></dd>
+            <?php endif; ?>
+        </div>
+    </dl>
+
+    <?php if ($xpathCondition !== '' && $falsyKind !== ''): ?>
+        <div class="oaipmhharvester-rule-section-title"><?= $this->escapeHtml($this->translate('When condition is not met')) ?></div>
+
+        <dl>
+            <div class="property">
+                <dt>
+                    <?php if ($falsyKind === 'create-value'): ?>
+                        <?= $this->escapeHtml($this->translate('Literal value')) ?>
+                    <?php else: ?>
+                        <?= $this->escapeHtml($this->translate('Value from XPath')) ?>
+                    <?php endif; ?>
+                </dt>
+                <dd><span class="oaipmhharvester-monospace"><?= $this->escapeHtml($falsyInput) ?></span></dd>
+
+                <?php if ($falsyReplacements !== ''): ?>
+                    <dt><?= $this->escapeHtml($this->translate('Replacements')) ?></dt>
+                    <dd><pre class="oaipmhharvester-monospace"><?= $this->escapeHtml($falsyReplacements) ?></pre></dd>
+                <?php endif; ?>
+            </div>
+        </dl>
+    <?php endif; ?>
+</div>

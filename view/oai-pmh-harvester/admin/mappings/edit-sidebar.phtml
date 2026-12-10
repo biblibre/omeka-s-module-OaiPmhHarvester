@@ -1,0 +1,34 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Laminas\Form\Form $form
+ */
+
+?>
+<div class="sidebar-content">
+    <div class="confirm-main">
+        <a href="#" class="sidebar-close o-icon-close"><span class="screen-reader-text"><?php echo $this->translate('Close'); ?></span></a>
+        <h3><?php echo $this->translate('Edit rule'); ?> </h3>
+
+        <div id="fields-field-form">
+            <?= $this->formRow($form->get('property')) ?>
+            <?= $this->formRow($form->get('type')) ?>
+            <?= $this->formRow($form->get('xpath-cond')) ?>
+
+            <div class="oaipmhharvester-rule-section-title">When condition is met (or not defined)</div>
+
+            <?= $this->formRow($form->get('truthy-kind')) ?>
+            <?= $this->formRow($form->get('truthy-input')) ?>
+            <?= $this->formRow($form->get('truthy-replacements')) ?>
+
+            <div class="oaipmhharvester-rule-section-title">When condition is not met</div>
+
+            <?= $this->formRow($form->get('falsy-kind')) ?>
+            <?= $this->formRow($form->get('falsy-input')) ?>
+            <?= $this->formRow($form->get('falsy-replacements')) ?>
+        </div>
+    </div>
+    <div class="confirm-panel">
+        <button type="button" id="fields-field-set-button"><?php echo $this->translate('Save rule'); ?></button>
+    </div>
+</div>
