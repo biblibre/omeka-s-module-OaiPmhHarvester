@@ -571,37 +571,37 @@ class Harvest extends AbstractJob
 
     protected function storeXml(\SimpleXMLElement $xml, int $pageIndex, ?int $recordIndex = null): void
     {
-            $isRecord = $recordIndex !== null;
-            $filename = $isRecord
-                ? sprintf('%s.h%04d.p%04d.r%07d.oaipmh.xml', $this->baseName, $this->harvest->id(), $pageIndex, $recordIndex)
-                : sprintf('%s.h%04d.p%04d.oaipmh.xml', $this->baseName, $this->harvest->id(), $pageIndex);
-            $filepath = $this->basePath . '/oai-pmh-harvest/' . $filename;
-            // dom_import_simplexml($response);
-            $dom = new \DOMDocument('1.0', 'UTF-8');
-            $dom->preserveWhiteSpace = false;
-            $dom->formatOutput = true;
-            $dom->loadXML($xml->asXML());
-            $resultSave = $dom->save($filepath);
-            if (!$resultSave) {
-                $isRecord
-                    ? $this->logger->err(
-                        'Unable to store xml for page #{page}, record #{index}.', // @translate
-                        ['page' => $pageIndex, 'index' => $recordIndex]
-                    )
-                    : $this->logger->err(
-                        'Unable to store xml for page #{page}.', // @translate
-                        ['page' => $pageIndex]
-                    );
-            } else {
-                $isRecord
-                    ? $this->logger->info(
-                        'Page #{page}: the xml record {index} was stored as {url}.', // @translate
-                        ['page' => $pageIndex, 'index' => $recordIndex, 'url' => $this->baseUri . '/oai-pmh-harvest/' . $filename]
-                    )
-                    : $this->logger->info(
-                        'The xml response #{page} was stored as {url}.', // @translate
-                        ['page' => $pageIndex, 'url' => $this->baseUri . '/oai-pmh-harvest/' . $filename]
-                    );
+        $isRecord = $recordIndex !== null;
+        $filename = $isRecord
+            ? sprintf('%s.h%04d.p%04d.r%07d.oaipmh.xml', $this->baseName, $this->harvest->id(), $pageIndex, $recordIndex)
+            : sprintf('%s.h%04d.p%04d.oaipmh.xml', $this->baseName, $this->harvest->id(), $pageIndex);
+        $filepath = $this->basePath . '/oai-pmh-harvest/' . $filename;
+        // dom_import_simplexml($response);
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom->preserveWhiteSpace = false;
+        $dom->formatOutput = true;
+        $dom->loadXML($xml->asXML());
+        $resultSave = $dom->save($filepath);
+        if (!$resultSave) {
+            $isRecord
+                ? $this->logger->err(
+                    'Unable to store xml for page #{page}, record #{index}.', // @translate
+                    ['page' => $pageIndex, 'index' => $recordIndex]
+                )
+                : $this->logger->err(
+                    'Unable to store xml for page #{page}.', // @translate
+                    ['page' => $pageIndex]
+                );
+        } else {
+            $isRecord
+                ? $this->logger->info(
+                    'Page #{page}: the xml record {index} was stored as {url}.', // @translate
+                    ['page' => $pageIndex, 'index' => $recordIndex, 'url' => $this->baseUri . '/oai-pmh-harvest/' . $filename]
+                )
+                : $this->logger->info(
+                    'The xml response #{page} was stored as {url}.', // @translate
+                    ['page' => $pageIndex, 'url' => $this->baseUri . '/oai-pmh-harvest/' . $filename]
+                );
         }
     }
 

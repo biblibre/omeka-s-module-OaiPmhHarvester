@@ -249,7 +249,7 @@ class OaiPmhRepository extends AbstractPlugin
         ];
     }
 
-    public function listSets(string $baseUrl, string $resumptionToken = null)
+    public function listSets(string $baseUrl, ?string $resumptionToken = null)
     {
         return $this->client->listSets($baseUrl, $resumptionToken);
     }

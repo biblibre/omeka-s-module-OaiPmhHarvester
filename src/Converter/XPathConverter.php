@@ -166,7 +166,7 @@ class XPathConverter implements ConfigurableConverterInterface
         return $renderer->partial('oai-pmh-harvester/common/xpath-converter-details-full', ['settings' => $settings]);
     }
 
-    protected function getPropertyByTerm (string $term): ?PropertyRepresentation
+    protected function getPropertyByTerm(string $term): ?PropertyRepresentation
     {
         $properties = $this->apiManager->search('properties', ['term' => $term])->getContent();
 

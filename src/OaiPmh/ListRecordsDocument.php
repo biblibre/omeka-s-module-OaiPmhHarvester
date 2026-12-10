@@ -2,8 +2,6 @@
 
 namespace OaiPmhHarvester\OaiPmh;
 
-use OaiPmhHarvester\OaiPmh\OaiRecord;
-
 class ListRecordsDocument extends OaiDocument
 {
     public function getRecords(): array

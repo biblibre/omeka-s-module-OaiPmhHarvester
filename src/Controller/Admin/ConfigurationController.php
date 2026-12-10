@@ -148,7 +148,6 @@ class ConfigurationController extends AbstractActionController
         return $view;
     }
 
-
     public function deleteConfirmAction()
     {
         $resource = $this->api()->read('oaipmhharvester_configurations', $this->params('id'))->getContent();

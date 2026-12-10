@@ -7,7 +7,6 @@ use Laminas\Form\Element\Text;
 use Laminas\Form\Element\Url;
 use Laminas\Form\Fieldset;
 use Laminas\Form\Form;
-use OaiPmhHarvester\Job\HarvestSource;
 use Omeka\Api\Manager as ApiManager;
 
 class SourceEditForm extends Form
@@ -112,6 +111,6 @@ class SourceEditForm extends Form
         $api = $this->getApiManager();
         $configurations = $api->search('oaipmhharvester_configurations')->getContent();
 
-        return array_map(fn($c) => ['value' => $c->id(), 'label' => $c->name()], $configurations);
+        return array_map(fn ($c) => ['value' => $c->id(), 'label' => $c->name()], $configurations);
     }
 }

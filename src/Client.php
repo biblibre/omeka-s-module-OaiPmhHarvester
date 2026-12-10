@@ -2,8 +2,6 @@
 
 namespace OaiPmhHarvester;
 
-use DOMDocument;
-use DOMXPath;
 use Laminas\Http\Client as HttpClient;
 use Laminas\Http\Response;
 use Laminas\Log\Logger;
@@ -65,7 +63,7 @@ class Client
                 if (isset($args[$key]) && trim($args[$key]) !== '') {
                     $query[$key] = $args[$key];
                 }
-            };
+            }
         }
         $response = $this->request($baseUrl, $query);
         $xml = $response->getBody();
@@ -77,7 +75,7 @@ class Client
         return $dom;
     }
 
-    public function listSets(string $baseUrl, string $resumptionToken = null): ListSetsDocument
+    public function listSets(string $baseUrl, ?string $resumptionToken = null): ListSetsDocument
     {
         $response = $this->request($baseUrl, ['verb' => 'ListSets', 'resumptionToken' => $resumptionToken]);
         $xml = $response->getBody();
@@ -89,7 +87,7 @@ class Client
         return $dom;
     }
 
-    public function listMetadataFormats(string $baseUrl, string $resumptionToken = null): ListMetadataFormatsDocument
+    public function listMetadataFormats(string $baseUrl, ?string $resumptionToken = null): ListMetadataFormatsDocument
     {
         $response = $this->request($baseUrl, ['verb' => 'ListMetadataFormats', 'resumptionToken' => $resumptionToken]);
         $xml = $response->getBody();

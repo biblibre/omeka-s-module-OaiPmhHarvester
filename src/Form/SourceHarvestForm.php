@@ -16,7 +16,7 @@ class SourceHarvestForm extends Form
             'type' => Checkbox::class,
             'options' => [
                 'label' => 'Delete all items before harvest', // @translate
-                'info' => 'Delete all items that were harvested from this source before starting the new harvest.' // @translate
+                'info' => 'Delete all items that were harvested from this source before starting the new harvest.', // @translate
             ],
         ]);
 

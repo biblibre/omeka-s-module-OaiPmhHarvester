@@ -2,7 +2,6 @@
 
 namespace OaiPmhHarvester\OaiPmh;
 
-
 class ListMetadataFormatsDocument extends OaiDocument
 {
     public function getMetadataFormats(): array

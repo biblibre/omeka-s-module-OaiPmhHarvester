@@ -375,7 +375,7 @@ if (version_compare($oldVersion, '3.4.19-biblibre.1', '<')) {
 
     $dcProperties = [
         'contributor', 'coverage', 'creator', 'date', 'description', 'format', 'identifier', 'language',
-        'publisher', 'relation', 'rights', 'source', 'subject', 'title', 'type'
+        'publisher', 'relation', 'rights', 'source', 'subject', 'title', 'type',
     ];
     $dcMappings = array_map(function ($name) {
         return ['name' => 'xpath', 'xpath' => ".//dc:$name", 'property' => "dcterms:$name", 'type' => 'literal'];
@@ -400,7 +400,7 @@ if (version_compare($oldVersion, '3.4.19-biblibre.1', '<')) {
         'isPartOf', 'isReferencedBy', 'isReplacedBy', 'isRequiredBy', 'issued', 'isVersionOf', 'language',
         'license', 'mediator', 'medium', 'modified', 'provenance', 'publisher', 'references', 'relation',
         'replaces', 'requires', 'rights', 'rightsHolder', 'source', 'spatial', 'subject', 'tableOfContents',
-        'temporal', 'title', 'type', 'valid'
+        'temporal', 'title', 'type', 'valid',
     ];
     $dctermsMappings = array_map(function ($name) {
         return ['name' => 'xpath', 'xpath' => ".//dcterms:$name", 'property' => "dcterms:$name", 'type' => 'literal'];

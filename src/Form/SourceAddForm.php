@@ -61,6 +61,6 @@ class SourceAddForm extends Form
         $api = $this->getApiManager();
         $configurations = $api->search('oaipmhharvester_configurations')->getContent();
 
-        return array_map(fn($c) => ['value' => $c->id(), 'label' => $c->name()], $configurations);
+        return array_map(fn ($c) => ['value' => $c->id(), 'label' => $c->name()], $configurations);
     }
 }

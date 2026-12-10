@@ -239,7 +239,7 @@ class IndexController extends AbstractActionController
         }
         $until = $data['until'] ?? null;
         if ($until) {
-            $until = $until . 'T' .  (empty($until['until_time']) ? '23:59:59' : $data['until_time']) . 'Z';
+            $until = $until . 'T' . (empty($until['until_time']) ? '23:59:59' : $data['until_time']) . 'Z';
         }
 
         $filters = [
@@ -320,7 +320,7 @@ class IndexController extends AbstractActionController
             $message = new Message(
                 $this->translate('These whitelist filters are used: %s.'), // @translate
                 implode('", "', $filters['whitelist']
-            ));
+                ));
             $this->messenger()->addSuccess($message);
         }
 
@@ -328,7 +328,7 @@ class IndexController extends AbstractActionController
             $message = new Message(
                 $this->translate('These blacklist filters are used: %s.'), // @translate
                 implode('", "', $filters['blacklist']
-            ));
+                ));
             $this->messenger()->addSuccess($message);
         }
 
@@ -371,7 +371,7 @@ class IndexController extends AbstractActionController
                 htmlspecialchars(class_exists(\Log\Module::class, false)
                     ? $urlPlugin->fromRoute('admin/log/default', [], ['query' => ['job_id' => $job->getId()]])
                     : $urlPlugin->fromRoute('admin/id', ['controller' => 'job', 'id' => $job->getId(), 'action' => 'log'])
-            ))
+                ))
         );
         $message->setEscapeHtml(false);
         $this->messenger()->addSuccess($message);
@@ -416,7 +416,7 @@ class IndexController extends AbstractActionController
         $args = ['harvestId' => $harvestId];
         $job = $this->jobDispatcher()->dispatch(\OaiPmhHarvester\Job\Undo::class, $args);
 
-        $this->api()->update('oaipmhharvester_harvests', $harvest->id(),[
+        $this->api()->update('oaipmhharvester_harvests', $harvest->id(), [
             'o:undo_job' => ['o:id' => $job->getId() ],
         ]);
 

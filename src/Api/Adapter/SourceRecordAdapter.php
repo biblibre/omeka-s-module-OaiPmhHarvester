@@ -50,7 +50,6 @@ class SourceRecordAdapter extends AbstractEntityAdapter
             );
         }
 
-
         if (isset($query['source_id']) && is_numeric($query['source_id'])) {
             $sourceAlias = $this->createAlias();
             $qb->innerJoin(
@@ -73,7 +72,7 @@ class SourceRecordAdapter extends AbstractEntityAdapter
 
     public function hydrate(Request $request, EntityInterface $entity, ErrorStore $errorStore): void
     {
-        /** @var \OaiPmhHarvester\Entity\SourceRecord $entity */
+        /* @var \OaiPmhHarvester\Entity\SourceRecord $entity */
 
         if ($this->shouldHydrate($request, 'o:item')) {
             $item = null;

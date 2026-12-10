@@ -59,7 +59,7 @@ class ConfigurationAdapter extends AbstractEntityAdapter
 
     public function hydrate(Request $request, EntityInterface $entity, ErrorStore $errorStore): void
     {
-        /** @var \OaiPmhHarvester\Entity\Configuration $entity */
+        /* @var \OaiPmhHarvester\Entity\Configuration $entity */
 
         if ($this->shouldHydrate($request, 'o:name')) {
             $entity->setName($request->getValue('o:name'));

@@ -2,10 +2,7 @@
 
 namespace OaiPmhHarvester\Job;
 
-use DateTime;
-use DateTimeZone;
 use OaiPmhHarvester\OaiPmh\OaiRecord;
-use Omeka\Api\Representation\AbstractRepresentation;
 use OaiPmhHarvester\Api\Representation\SourceRepresentation;
 use Omeka\Job\AbstractJob;
 
@@ -86,7 +83,7 @@ class HarvestSource extends AbstractJob
         $logger->info('Deletion finished');
     }
 
-    protected function harvest(SourceRepresentation $source, string $set = null)
+    protected function harvest(SourceRepresentation $source, ?string $set = null)
     {
         $services = $this->getServiceLocator();
         $api = $services->get('Omeka\ApiManager');
@@ -108,7 +105,7 @@ class HarvestSource extends AbstractJob
         }
 
         $properties = $api->search('properties')->getContent();
-        $terms = array_map(fn($property) => $property->term(), $properties);
+        $terms = array_map(fn ($property) => $property->term(), $properties);
 
         $from = $this->getArg('from');
         $until = $this->getArg('until');
@@ -172,7 +169,6 @@ class HarvestSource extends AbstractJob
                     continue;
                 }
 
-
                 $generator = $converter->convert($record, $configuration->settings());
                 while ($generator->valid()) {
                     $itemData = $generator->current();
@@ -187,15 +183,15 @@ class HarvestSource extends AbstractJob
                         $item = $api->read('items', $itemId)->getContent();
 
                         if ($updateMode === self::UPDATE_MODE_REPLACE_ALL_METADATA) {
-                            $partialItemData = array_filter($itemData, fn($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
+                            $partialItemData = array_filter($itemData, fn ($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
                             $api->update('items', $itemId, $partialItemData, [], ['isPartial' => true]);
 
                             $logger->info(sprintf('Imported record %s (updated item #%d)', $identifier, $item->id()));
                         } elseif ($updateMode === self::UPDATE_MODE_REPLACE_ALL_METADATA_BUT_ARK) {
-                            $partialItemData = array_filter($itemData, fn($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
+                            $partialItemData = array_filter($itemData, fn ($key) => in_array($key, $terms), ARRAY_FILTER_USE_KEY);
 
                             $identifierValues = $item->value('dcterms:identifier', ['type' => 'literal', 'all' => true]);
-                            $arkIdentifierValues = array_filter($identifierValues, fn($v) => str_starts_with($v->value(), 'ark:/'));
+                            $arkIdentifierValues = array_filter($identifierValues, fn ($v) => str_starts_with($v->value(), 'ark:/'));
 
                             if ($arkIdentifierValues) {
                                 $arkIdentifierValuesMap = [];
@@ -206,11 +202,11 @@ class HarvestSource extends AbstractJob
                                 // Remove already existing ark identifiers from incoming data
                                 $identifierValuesData = array_filter(
                                     $partialItemData['dcterms:identifier'] ?? [],
-                                    fn($valueData) => $valueData['type'] !== 'literal' || !array_key_exists($valueData['@value'], $arkIdentifierValuesMap)
+                                    fn ($valueData) => $valueData['type'] !== 'literal' || !array_key_exists($valueData['@value'], $arkIdentifierValuesMap)
                                 );
 
                                 $partialItemData['dcterms:identifier'] = array_merge(
-                                    array_map(fn($value) => json_decode(json_encode($value), true), $arkIdentifierValues),
+                                    array_map(fn ($value) => json_decode(json_encode($value), true), $arkIdentifierValues),
                                     $identifierValuesData
                                 );
                             }

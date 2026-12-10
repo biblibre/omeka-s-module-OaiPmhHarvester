@@ -58,7 +58,7 @@ class Module extends AbstractModule
 
         $dcProperties = [
             'contributor', 'coverage', 'creator', 'date', 'description', 'format', 'identifier', 'language',
-            'publisher', 'relation', 'rights', 'source', 'subject', 'title', 'type'
+            'publisher', 'relation', 'rights', 'source', 'subject', 'title', 'type',
         ];
         $dcMappings = array_map(function ($name) {
             return ['name' => 'xpath', 'xpath' => ".//dc:$name", 'property' => "dcterms:$name", 'type' => 'literal'];
@@ -83,7 +83,7 @@ class Module extends AbstractModule
             'isPartOf', 'isReferencedBy', 'isReplacedBy', 'isRequiredBy', 'issued', 'isVersionOf', 'language',
             'license', 'mediator', 'medium', 'modified', 'provenance', 'publisher', 'references', 'relation',
             'replaces', 'requires', 'rights', 'rightsHolder', 'source', 'spatial', 'subject', 'tableOfContents',
-            'temporal', 'title', 'type', 'valid'
+            'temporal', 'title', 'type', 'valid',
         ];
         $dctermsMappings = array_map(function ($name) {
             return ['name' => 'xpath', 'xpath' => ".//dcterms:$name", 'property' => "dcterms:$name", 'type' => 'literal'];
@@ -216,7 +216,7 @@ class Module extends AbstractModule
 
         if ($acl->userIsAllowed('OaiPmhHarvester\Entity\Source', 'read')) {
             $event->setParam('partials', $partials);
-        };
+        }
     }
 
     public function onItemViewSearchFilters(Event $event)
@@ -235,7 +235,7 @@ class Module extends AbstractModule
                 $api = $this->getServiceLocator()->get('Omeka\ApiManager');
                 $values = [];
                 $sources = $api->search('oaipmhharvester_sources', ['id' => $ids])->getContent();
-                $names = array_map(fn($source) => $source->name(), $sources);
+                $names = array_map(fn ($source) => $source->name(), $sources);
                 $filters[$view->translate('OAI-PMH Source')] = $names;
             } catch (\Exception $e) {
             }

@@ -2,7 +2,6 @@
 
 namespace OaiPmhHarvester\OaiPmh;
 
-
 class ListSetsDocument extends OaiDocument
 {
     public function getSets(): array

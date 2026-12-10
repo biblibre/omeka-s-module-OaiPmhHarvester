@@ -1,7 +1,6 @@
 <?php
 namespace OaiPmhHarvester\Form\View\Helper;
 
-use Laminas\Form\Element\Select;
 use Laminas\Form\View\Helper\FormTextarea;
 use Laminas\Form\ElementInterface;
 

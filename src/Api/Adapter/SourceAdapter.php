@@ -75,7 +75,7 @@ class SourceAdapter extends AbstractEntityAdapter
 
     public function hydrate(Request $request, EntityInterface $entity, ErrorStore $errorStore): void
     {
-        /** @var \OaiPmhHarvester\Entity\Source $entity */
+        /* @var \OaiPmhHarvester\Entity\Source $entity */
 
         if ($this->shouldHydrate($request, 'o:name')) {
             $entity->setName($request->getValue('o:name'));
