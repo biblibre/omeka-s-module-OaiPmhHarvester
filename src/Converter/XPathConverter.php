@@ -91,8 +91,8 @@ class XPathConverter implements ConfigurableConverterInterface
         libxml_clear_errors();
         libxml_use_internal_errors($previousUseInternalErrors);
         if ($xpath_result === false && $errors) {
-            $errors_string = implode("\n\t", array_map(fn ($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
-            $this->logger->err(sprintf("Errors while executing XPath expression %s : \n %s", $expr, $errors_string));
+            $errors_string = implode(' ; ', array_map(fn ($it) => sprintf("LibXml error code %d : %s", $it->code, trim($it->message)), $errors));
+            $this->logger->err(sprintf("Errors while executing XPath expression %s : %s", $expr, $errors_string));
             return null;
         }
         return $xpath_result;
