@@ -2,6 +2,7 @@
 
 namespace OaiPmhHarvester\Converter;
 
+use CustomVocab\Api\Representation\CustomVocabRepresentation;
 use DOMElement;
 use DOMXPath;
 use DOMNodeList;
@@ -22,6 +23,9 @@ class XPathConverter implements ConfigurableConverterInterface
     protected ApiManager $apiManager;
     protected HelperPluginManager $viewHelperManager;
     protected LoggerInterface $logger;
+
+    /** @var CustomVocabRepresentation[] */
+    protected array $customVocabs = [];
 
     public function __construct(ApiManager $apiManager, HelperPluginManager $viewHelperManager, LoggerInterface $logger)
     {
@@ -44,7 +48,7 @@ class XPathConverter implements ConfigurableConverterInterface
      */
     protected function setCustomVocabValue(array &$valueData, string $value, int $vocab_id): bool
     {
-        $vocab = $this->apiManager->read('custom_vocabs', $vocab_id, [], [])->getContent();
+        $vocab = $this->getCustomVocab($vocab_id);
         switch ($vocab->type()) {
             case 'literal':
                 $valid = in_array($value, $vocab->terms() ?? []);
@@ -314,6 +318,15 @@ class XPathConverter implements ConfigurableConverterInterface
         $properties = $this->apiManager->search('properties', ['term' => $term])->getContent();
 
         return $properties ? $properties[0] : null;
+    }
+
+    protected function getCustomVocab(int $id): CustomVocabRepresentation
+    {
+        if (!isset($this->customVocabs[$id])) {
+            $this->customVocabs[$id] = $this->apiManager->read('custom_vocabs', $id)->getContent();
+        }
+
+        return $this->customVocabs[$id];
     }
 
     protected function stringToKeyValues(string $string): array
