@@ -1,6 +1,6 @@
 # Changelog (BibLibre modifications)
 
-## [Unrealeased]
+## [3.4.19-biblibre.9] - 2026-12-10
 
 - Improve XPath evaluation (better error reporting and more expression available)
 - Make the basic mapping rule more powerful. It can now use literal values and
@@ -50,6 +50,7 @@
 - Add sources and the ability to configure mappings for those sources
   <https://github.com/Daniel-KM/Omeka-S-module-OaiPmhHarvester/pull/7>
 
+[3.4.19-biblibre.9]: https://github.com/biblibre/omeka-s-module-OaiPmhHarvester/releases/tag/v3.4.19-biblibre.9
 [3.4.19-biblibre.8]: https://github.com/biblibre/omeka-s-module-OaiPmhHarvester/releases/tag/v3.4.19-biblibre.8
 [3.4.19-biblibre.7]: https://github.com/biblibre/omeka-s-module-OaiPmhHarvester/releases/tag/v3.4.19-biblibre.7
 [3.4.19-biblibre.6]: https://github.com/biblibre/omeka-s-module-OaiPmhHarvester/releases/tag/v3.4.19-biblibre.6
