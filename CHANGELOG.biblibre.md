@@ -2,14 +2,11 @@
 
 ## [Unrealeased]
 
-- Improve XPath evaluation (better error reporting and more expression avilable)
-- Make the basic mapping rule more powerfull. (can now create values and operate on conditions).
-- Convert the built-in `oai_dc` and `oai_dcterms` XPath configurations (and existing XPath configurations) to the new mapping rule format.
+- Improve XPath evaluation (better error reporting and more expression available)
+- Make the basic mapping rule more powerful. It can now use literal values and
+  operate on conditions.
 - Improve HarvestSource logs.
-- Fix a bug where empty `until` and `from` query parameters were causing the request to fail in the OAI-PMH harvest job.
-- Fixed a few unused imports.
-- Add support for "URIs" custom vocab values in mappings.
-- Move the update mode from the source settings to the harvest form. It must now be chosen at each harvest.
+- Add support for CustomVocab values in mappings.
 
 ## [3.4.19-biblibre.8] - 2026-11-18
 
