@@ -75,13 +75,12 @@ class MappingForm extends Form
             'type' => \Laminas\Form\Element\Textarea::class,
             'options' => [
                 'label' => 'XPath condition', // @translate
-                'info' => 'XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title"', // @translate
+                'info' => 'XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title". Condition is considered met when the expression evaluates to true, a non-empty node list, a non-empty string or a number different than zero. An empty condition is considered as always true.', // @translate
             ],
             'attributes' => [
                 'data-field-data-key' => 'xpath-cond',
                 'class' => 'oaipmhharvester-monospace',
-                'placeholder' => 'Xpath that evaluates to a truthy value (true, a node, a string, or a number) or false that determines what is ran.', // @translate
-                'default-value' => 'true()',
+                'placeholder' => "For instance:\n.//dc:rights = \"Restricted Access\"", // @translate
             ],
         ]);
 
@@ -89,7 +88,7 @@ class MappingForm extends Form
             'name' => 'truthy-kind',
             'type' => \Laminas\Form\Element\Select::class,
             'options' => [
-                'label' => 'Operation if true', // @translate
+                'label' => 'Operation', // @translate
                 'info' => 'Operation to run when the condition is true, or when there is no condition.', // @translate
                 'empty_option' => 'Select an operation kind', // @translate
                 'value_options' => [
@@ -107,6 +106,7 @@ class MappingForm extends Form
             'name' => 'truthy-input',
             'type' => \Laminas\Form\Element\Textarea::class,
             'options' => [
+                'label' => 'XPath expression or literal value',
                 'info' => 'For "Query value": XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title". For "Create value": the value to create.', // @translate
             ],
             'attributes' => [
@@ -133,7 +133,7 @@ class MappingForm extends Form
             'name' => 'falsy-kind',
             'type' => \Laminas\Form\Element\Select::class,
             'options' => [
-                'label' => 'Operation if false', // @translate
+                'label' => 'Operation', // @translate
                 'info' => 'Operation to run when the condition is false. Leave empty to do nothing.', // @translate
                 'empty_option' => 'None (do nothing)', // @translate
                 'value_options' => [
@@ -150,6 +150,7 @@ class MappingForm extends Form
             'name' => 'falsy-input',
             'type' => \Laminas\Form\Element\Textarea::class,
             'options' => [
+                'label' => 'XPath expression or literal value',
                 'info' => 'For "Query value": XPath expression, relative to the <oai:record> element, for instance "oai:metadata/oai_dc:dc/dc:title". For "Create value": the value to create.', // @translate
             ],
             'attributes' => [

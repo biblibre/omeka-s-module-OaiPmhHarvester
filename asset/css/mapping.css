@@ -34,11 +34,6 @@ button.fields-field-add-button {
     padding: 6px;
     line-height: 24px;
 
-    .oaipmhharvester-rule-section-title {
-        font-weight: bold;
-        border-bottom: 1px solid #dfdfdf;
-    }
-
     .property {
         display: flex;
         justify-content: flex-end;
@@ -60,4 +55,13 @@ button.fields-field-add-button {
             margin: 0;
         }
     }
+}
+
+.oaipmhharvester-rule-section-title {
+    font-weight: bold;
+    border-bottom: 1px solid #dfdfdf;
+}
+
+.sidebar .oaipmhharvester-rule-section-title {
+    font-size: 120%;
 }
